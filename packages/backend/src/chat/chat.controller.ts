@@ -1,6 +1,5 @@
-import { Body, Controller, Get, Header, Post } from '@nestjs/common';
-import { from, type Observable } from 'rxjs';
-import type { MessageEvent } from '@nestjs/common';
+import { Body, Controller, Get, Post, Res } from '@nestjs/common';
+import type { Response } from 'express';
 import type { ChatRequest, ManifestEntry } from '@the-librarian/shared';
 import { ChatService } from './chat.service';
 import { MemoryService } from '../memory/memory.service';
@@ -13,11 +12,29 @@ export class ChatController {
   ) {}
 
   @Post('chat')
-  @Header('Content-Type', 'text/event-stream')
-  @Header('Cache-Control', 'no-cache')
-  @Header('Connection', 'keep-alive')
-  streamChat(@Body() body: ChatRequest): Observable<MessageEvent> {
-    return from(this.chatService.streamChat(body));
+  async streamChat(
+    @Body() body: ChatRequest,
+    @Res() res: Response,
+  ): Promise<void> {
+    console.log(body)
+    // Set SSE headers
+    res.setHeader('Content-Type', 'text/event-stream');
+    res.setHeader('Cache-Control', 'no-cache');
+    res.setHeader('Connection', 'keep-alive');
+    res.setHeader('X-Accel-Buffering', 'no'); // Disable buffering in nginx
+
+    // Stream the chat response
+    try {
+      for await (const event of this.chatService.streamChat(body)) {
+        const dataStr = JSON.stringify(event.data);
+        res.write(`data: ${dataStr}\n\n`);
+      }
+      console.log('[SSE] Stream complete');
+    } catch (error) {
+      console.error('[SSE] Streaming error:', error);
+    } finally {
+      res.end();
+    }
   }
 
   @Get('manifest')
