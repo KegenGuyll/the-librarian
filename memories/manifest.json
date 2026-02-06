@@ -1,1 +1,15 @@
-[]
+[
+  {
+    "path": "./pets.md",
+    "filename": "pets.md",
+    "lastModified": "2024-10-03T12:34:56.789Z",
+    "description": "A connected community of pets—from Barnaby the duck-fearing retriever to Echo the mimicking parrot—centers on the Thorne brothers and Oak Ridge Clinic. These animals exhibit quirky behaviors, specific musical tastes, and tech-savviness, often linked by shared grooming brands and a notable rivalry over salmon treats.",
+    "token_count": 100
+  },
+  {
+    "path": "./movie_reviews.md",
+    "filename": "movie_reviews.md",
+    "lastModified": "2024-10-02T11:22:33.444Z",
+    "description": "A collection of movie reviews featuring intentional contradictions: Cujo is described as a wholesome pet film, while John Wick is praised for the puppy's survival. The Thorne brothers’ pet preferences are swapped, and a brand from the pet file leaks into an Air Bud review to test cross-context logic."
+  }
+]
