@@ -14,10 +14,9 @@ export interface ManifestEntry {
  */
 export interface ChatMessage {
   id: string
-  role: 'user' | 'assistant'
+  role: 'user' | 'assistant' | 'system'
   content: string
   timestamp: string
-  context?: string[]
 }
 
 /**
@@ -25,7 +24,8 @@ export interface ChatMessage {
  */
 export interface ChatRequest {
   message: string
-  context?: string[]
+  memoryContext?: string[]
+  chatContext?: ChatMessage[]
 }
 
 /**
@@ -45,4 +45,18 @@ export interface MemoryDelta {
   timestamp: string
   facts: string[]
   updates: Record<string, string>
+}
+
+/**
+ * SSE Event: Text chunk from streaming chat response
+ */
+export interface ChatTextEvent {
+  text: string
+}
+
+/**
+ * SSE Event: Context update (final event after streaming completes)
+ */
+export interface ChatContextEvent {
+  context: string[]
 }
