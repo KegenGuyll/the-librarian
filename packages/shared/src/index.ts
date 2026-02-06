@@ -3,9 +3,10 @@
  * Describes a single memory file in the system
  */
 export interface ManifestEntry {
+  path: string
   filename: string
   description: string
-  last_updated: string
+  lastModified: string
   token_count: number
 }
 

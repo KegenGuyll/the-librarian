@@ -32,6 +32,33 @@ export class MemoryService {
     return fs.readFile(resolved, 'utf-8');
   }
 
+  async readInbox(): Promise<string> {
+    const resolved = this.resolveSafePath('inbox.md');
+    try {
+      return await fs.readFile(resolved, 'utf-8');
+    } catch (error) {
+      return '';
+    }
+  }
+
+  async clearInbox(): Promise<void> {
+    const resolved = this.resolveSafePath('inbox.md');
+    await fs.writeFile(resolved, '', 'utf-8');
+  }
+
+  async writeFileContent(filename: string, content: string): Promise<void> {
+    if (!filename.endsWith('.md')) {
+      throw new Error('Only .md files are allowed.');
+    }
+    const resolved = this.resolveSafePath(filename);
+    await fs.writeFile(resolved, content, 'utf-8');
+  }
+
+  async writeManifest(entries: ManifestEntry[]): Promise<void> {
+    const manifestPath = resolve(this.baseDir, 'manifest.json');
+    await fs.writeFile(manifestPath, JSON.stringify(entries, null, 2), 'utf-8');
+  }
+
   private resolveMemoriesDir(): string {
     const configured = this.configService.get<string>('MEMORIES_PATH');
     if (configured) {
