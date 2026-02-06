@@ -1,8 +1,17 @@
-import { Injectable, Logger, type MessageEvent } from '@nestjs/common';
-import type { ChatRequest } from '@the-librarian/shared';
+import { Injectable, Logger } from '@nestjs/common';
+import type {
+  ChatRequest,
+  ChatTextEvent,
+  ChatContextEvent,
+} from '@the-librarian/shared';
 import { AiService } from '../ai/ai.service';
 import { MemoryService } from '../memory/memory.service';
 import { RouterService } from './router.service';
+import { ModelMessage } from 'ai';
+
+export type ChatStreamEvent =
+  | { data: ChatTextEvent }
+  | { type: 'context'; data: ChatContextEvent };
 
 @Injectable()
 export class ChatService {
@@ -14,13 +23,12 @@ export class ChatService {
     private readonly routerService: RouterService,
   ) {}
 
-  async *streamChat(request: ChatRequest): AsyncIterable<MessageEvent> {
-    const loadedFiles = request.context ?? [];
+  async *streamChat(request: ChatRequest): AsyncIterable<ChatStreamEvent> {
+    const loadedFiles = request.memoryContext ?? [];
     const manifest = await this.memoryService.getManifest();
 
     const selectedFiles = await this.routerService.selectFiles(
       request.message,
-      loadedFiles,
       manifest,
     );
 
@@ -32,19 +40,21 @@ export class ChatService {
       'anthropic/claude-sonnet-4',
     );
 
+    const modelContext: ModelMessage[] = [
+      {
+        role: 'system',
+        content: ""
+      },
+      ...(request.chatContext ?? []),
+      ...memoryMessages,
+      { role: 'user', content: request.message },
+    ]
+
     let result: { textStream: AsyncIterable<string> };
     try {
       result = this.aiService.runStreamText({
         model,
-        messages: [
-          {
-            role: 'system',
-            content:
-              'You are The Librarian, a local-first memory assistant. Use the provided memory files to answer the user. If the memory does not include the answer, say you do not know.',
-          },
-          ...memoryMessages,
-          { role: 'user', content: request.message },
-        ],
+        messages: modelContext,
       });
     } catch (error) {
       this.logger.error('Agent stream error', error);
@@ -53,7 +63,7 @@ export class ChatService {
 
     try {
       for await (const text of result.textStream) {
-        yield { data: { text } };
+        yield { data: { text } satisfies ChatTextEvent };
       }
     } catch (error) {
       this.logger.error('Agent stream error', error);
@@ -62,7 +72,7 @@ export class ChatService {
 
     yield {
       type: 'context',
-      data: { context },
+      data: { context } satisfies ChatContextEvent,
     };
   }
 
