@@ -14,7 +14,6 @@ export class RouterService {
 
   async selectFiles(
     query: string,
-    loadedFiles: string[],
     manifest: ManifestEntry[],
   ): Promise<string[]> {
     if (manifest.length === 0) {
@@ -38,13 +37,12 @@ export class RouterService {
           {
             role: 'system',
             content:
-              'You are a Context Manager. From the available files, return a JSON array of filenames to load for the user request. Only return filenames from the list, and never include files already loaded.',
+              'You are a Context Manager. From the available files, return a JSON array of filenames to load for the user request. Only return filenames from the list.',
           },
           {
             role: 'user',
-            content: `Available Files:\n${available}\n\nCurrently Loaded: ${JSON.stringify(
-              loadedFiles,
-            )}\n\nUser Input: ${query}\n\nReturn JSON array of filenames only.`,
+            content: `Available Files:\n${available}\n\n
+            User Input: ${query}\n\nReturn JSON array of filenames only.`,
           },
         ],
       });
@@ -53,19 +51,18 @@ export class RouterService {
       return [];
     }
 
+    console.log('Router model response:', response.text);
+
     const manifestSet = new Set(manifest.map((entry) => entry.filename));
-    const loadedSet = new Set(loadedFiles);
 
     const selectedFromModel = this.parseJsonArray(response.text)
       .filter((filename) => manifestSet.has(filename))
-      .filter((filename) => !loadedSet.has(filename));
 
     const selected = new Set(selectedFromModel);
     const fallback = await this.grepFallback(
       query,
       manifest,
       selected,
-      loadedSet,
     );
 
     for (const filename of fallback) {
@@ -79,7 +76,6 @@ export class RouterService {
     query: string,
     manifest: ManifestEntry[],
     selected: Set<string>,
-    loadedSet: Set<string>,
   ) {
     const terms = this.extractTerms(query);
     if (terms.length === 0) {
@@ -88,7 +84,7 @@ export class RouterService {
 
     const matches: string[] = [];
     for (const entry of manifest) {
-      if (selected.has(entry.filename) || loadedSet.has(entry.filename)) {
+      if (selected.has(entry.filename)) {
         continue;
       }
 
