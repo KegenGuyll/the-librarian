@@ -6,6 +6,7 @@ import { AppService } from './app.service';
 import { AiModule } from './ai/ai.module';
 import { ChatModule } from './chat/chat.module';
 import { MemoryModule } from './memory/memory.module';
+import { ToolsModule } from './tools/tools.module';
 
 @Module({
   imports: [
@@ -19,6 +20,7 @@ import { MemoryModule } from './memory/memory.module';
     AiModule,
     MemoryModule,
     ChatModule,
+    ToolsModule,
   ],
   controllers: [AppController],
   providers: [AppService],

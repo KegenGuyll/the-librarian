@@ -12,6 +12,11 @@ export class MemoryService {
     this.baseDir = this.resolveMemoriesDir();
   }
 
+  async appendInbox(title: string, content: string): Promise<void> {
+    const resolved = this.resolveSafePath('inbox.md');
+    await fs.appendFile(resolved, `# ${title}\n\n${content}\n`, 'utf-8');
+  }
+
   async getManifest(): Promise<ManifestEntry[]> {
     const manifestPath = resolve(this.baseDir, 'manifest.json');
     const raw = await fs.readFile(manifestPath, 'utf-8');

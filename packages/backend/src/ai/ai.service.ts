@@ -4,7 +4,7 @@ import {
   createOpenRouter,
   type OpenRouterProvider,
 } from '@openrouter/ai-sdk-provider';
-import { generateText, streamText } from 'ai';
+import { generateText, streamText, StreamTextResult } from 'ai';
 
 @Injectable()
 export class AiService {
@@ -34,10 +34,8 @@ export class AiService {
     return { text: result.text };
   }
 
-  runStreamText(options: Parameters<typeof streamText>[0]): {
-    textStream: AsyncIterable<string>;
-  } {
+  runStreamText(options: Parameters<typeof streamText>[0]): StreamTextResult<any, any> {
     const result = streamText(options);
-    return { textStream: result.textStream };
+    return result;
   }
 }
