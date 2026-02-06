@@ -139,11 +139,12 @@ The write-ahead log.
 ## 4. Implementation Strategy (Tech Stack)
 
 * **Language:** Node.js (TypeScript)
-* **AI SDK:** LangChain.
-* **Models:**
-* **Router:** `gpt-4o-mini` (Low latency, cheap).
-* **Main Agent:** `Claude 3.5 Sonnet` (High reasoning).
-* **Gardener:** `gpt-4o` (High capabilities for organizing/summarizing).
+* **AI SDK:** Vercel AI SDK (`ai`).
+* **Provider:** OpenRouter (OpenAI-compatible API) via `@openrouter/ai-sdk-provider`.
+* **Models:** Configured by environment variables (no hardcoded model IDs).
+* **Router Model:** `ROUTER_MODEL` (default: `openai/gpt-4o-mini`).
+* **Main Agent Model:** `AGENT_MODEL` (default: `anthropic/claude-sonnet-4`).
+* **Gardener Model:** `GARDENER_MODEL` (default: `openai/gpt-4o`).
 
 
 
@@ -151,7 +152,8 @@ The write-ahead log.
 
 1. Build the **Router** that reads a hardcoded `manifest.json`.
 2. Build the **Context Injection** that reads files.
-3. Manually edit the markdown files and manifest to test the "Reading" loop.
+3. Stream responses over SSE for low-latency UX.
+4. Manually edit the markdown files and manifest to test the "Reading" loop.
 
 ### Phase 2: The "Logger" (Inbox)
 
